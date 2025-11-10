@@ -10,4 +10,4 @@
 
 ## mqtt
 
-https://ufoo68.github.io/turbowarp-custom-block/mqtt-ext.js
+https://ufoo68.github.io/turbowarp-custom-block/mqtt-min.js
