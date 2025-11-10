@@ -10,6 +10,7 @@ class MiniMQTT {
     this.connected = false;
     this.lastMsg = '';
     this.keepTimer = null; // 30s固定
+    this._pendingMessages = 0;
   }
 
   getInfo() {
@@ -105,6 +106,7 @@ class MiniMQTT {
       const tEnd = start + 2 + tlen;
       const payload = u8.slice(tEnd, start + rem);
       this.lastMsg = new TextDecoder().decode(payload);
+      this._pendingMessages++;
       this.runtime.startHats('minimqtt_onMessage');
       return;
     }
@@ -142,6 +144,7 @@ class MiniMQTT {
     try { this.ws?.close(); } catch {}
     this.ws = null; this.connected = false;
     if (this.keepTimer) { clearInterval(this.keepTimer); this.keepTimer = null; }
+    this._pendingMessages = 0;
   }
 
   isConnected() { return !!this.connected; }
@@ -160,7 +163,13 @@ class MiniMQTT {
   }
 
   lastMessage() { return this.lastMsg || ''; }
-  onMessage()   { return true; }
+  onMessage() {
+    if (this._pendingMessages > 0) {
+      this._pendingMessages--;
+      return true;
+    }
+    return false;
+  }
 }
 
 (function (Scratch) {
